@@ -53,11 +53,23 @@ export function createOrderController({ Order, DeliveryAssignment, DeliveryBoy, 
 
       try {
         const orderNumber = order._id.toString().slice(-8).toUpperCase();
-        await transporter.sendMail({
+        const deliveryInfo = await transporter.sendMail({
           from: { name: 'Shine Jewelry', address: getSenderAddress() },
           to: order.customer.email,
           subject: `Your Shine delivery OTP for order #${orderNumber}`,
           html: `<div style="font-family:Arial,sans-serif;color:#302b25"><h2>Confirm your Shine delivery</h2><p>Hello ${escapeHtml(`${order.customer.firstName} ${order.customer.lastName}`.trim())},</p><p>Share this one-time password with your delivery partner to confirm receipt of order <strong>#${orderNumber}</strong>.</p><p style="font-size:30px;font-weight:bold;letter-spacing:8px">${otp}</p><p>This code expires in 10 minutes. If you did not request it, please ignore this email.</p></div>`,
+        });
+        const recipient = String(order.customer.email || '').trim().toLowerCase();
+        const acceptedRecipients = (deliveryInfo.accepted || []).map((value) =>
+          String(typeof value === 'string' ? value : value?.address || '').trim().toLowerCase(),
+        );
+        if (!recipient || !acceptedRecipients.includes(recipient)) {
+          throw new Error('The email server did not accept the customer email address.');
+        }
+        console.info('Delivery OTP accepted by SMTP.', {
+          order: orderNumber,
+          recipient: maskEmail(recipient),
+          messageId: deliveryInfo.messageId,
         });
       } catch (error) {
         order.deliveryOtpHash = '';
