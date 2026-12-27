@@ -19,6 +19,10 @@ npm start
 ```
 The Express server serves both the built frontend and API from the same origin. Set the hosting provider's `PORT` environment variable, or use `API_PORT` locally.
 
+## Delivery email
+
+Render Free web services block outbound SMTP on ports 25, 465, and 587. Configure SendGrid's HTTPS API by adding `SENDGRID_API_KEY` and a verified `SENDGRID_FROM_EMAIL` to the Render service environment. When `SENDGRID_API_KEY` is set, delivery OTP email uses SendGrid over HTTPS. SMTP settings remain available for local development and paid hosts.
+
 ## MongoDB API setup
 1. Install MongoDB locally, or create a MongoDB Atlas cluster.
 2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your connection string.

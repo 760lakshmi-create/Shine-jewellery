@@ -1,5 +1,5 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
-import { assertMailConfiguration, getSenderAddress, transporter } from '../transporter.js';
+import { assertMailConfiguration, getSenderAddress, sendEmail } from '../transporter.js';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_DELAY_MS = 30 * 1000;
@@ -53,7 +53,7 @@ export function createOrderController({ Order, DeliveryAssignment, DeliveryBoy, 
 
       try {
         const orderNumber = order._id.toString().slice(-8).toUpperCase();
-        const deliveryInfo = await transporter.sendMail({
+        const deliveryInfo = await sendEmail({
           from: { name: 'Shine Jewelry', address: getSenderAddress() },
           to: order.customer.email,
           subject: `Your Shine delivery OTP for order #${orderNumber}`,
@@ -66,7 +66,7 @@ export function createOrderController({ Order, DeliveryAssignment, DeliveryBoy, 
         if (!recipient || !acceptedRecipients.includes(recipient)) {
           throw new Error('The email server did not accept the customer email address.');
         }
-        console.info('Delivery OTP accepted by SMTP.', {
+        console.info('Delivery OTP accepted by email provider.', {
           order: orderNumber,
           recipient: maskEmail(recipient),
           messageId: deliveryInfo.messageId,
