@@ -29,8 +29,17 @@ export function createOrderController({ Order, DeliveryAssignment, DeliveryBoy, 
       const order = await Order.findById(assignment.order).select('+deliveryOtpHash +otpExpiresAt +deliveryOtpSentAt +deliveryOtpAttempts');
       if (!order) return response.status(404).json({ ok: false, message: 'Order not found.' });
       if (order.trackingStatus !== 'out_for_delivery') return response.status(409).json({ ok: false, message: 'OTP is available only while the order is out for delivery.' });
-      if (order.deliveryOtpSentAt && Date.now() - order.deliveryOtpSentAt.getTime() < OTP_RESEND_DELAY_MS) {
-        return response.status(429).json({ ok: false, message: 'Please wait 30 seconds before requesting another OTP.' });
+      if (order.deliveryOtpSentAt) {
+        const remainingMs = order.deliveryOtpSentAt.getTime() + OTP_RESEND_DELAY_MS - Date.now();
+        if (remainingMs > 0) {
+          const retryAfterSeconds = Math.ceil(Math.min(OTP_RESEND_DELAY_MS, remainingMs) / 1000);
+          return response.status(429).json({
+            ok: false,
+            code: 'OTP_COOLDOWN',
+            retryAfterSeconds,
+            message: `An OTP was already sent. Enter it below, or resend in ${retryAfterSeconds} seconds.`,
+          });
+        }
       }
 
       assertMailConfiguration();

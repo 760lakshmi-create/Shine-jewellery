@@ -3,6 +3,13 @@ import { useLocation } from 'wouter';
 import { Activity, ArrowRight, Check, Clock3, LogOut, MapPin, Navigation, PackageCheck, Pencil, RefreshCw, Sparkles, Truck, Wallet, X } from 'lucide-react';
 
 const API = '/api';
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 type Assignment = {
   _id: string;
   decision: 'offered' | 'accepted' | 'rejected' | 'cancelled';
@@ -38,7 +45,7 @@ async function api<T>(path: string, token: string, options?: RequestInit): Promi
   } else if (response.ok) {
     throw new Error('Server returned an empty response. Restart the server and try again.');
   }
-  if (!response.ok) throw new Error(result.message || 'Request failed.');
+  if (!response.ok) throw new ApiError(result.message || 'Request failed.', response.status);
   return result;
 }
 
@@ -149,7 +156,14 @@ export default function DeliveryDashboard() {
       const result = await api<{ message: string }>(`/delivery/assignments/${job._id}/otp`, token, { method: 'POST' });
       setOtpSent((values) => ({ ...values, [job._id]: true }));
       setNotice(result.message);
-    } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not send the delivery OTP.'); }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        setOtpSent((values) => ({ ...values, [job._id]: true }));
+        setNotice(`${error.message} The OTP entry is ready below; check the customer’s email and spam folder.`);
+        return;
+      }
+      setNotice(error instanceof Error ? error.message : 'Could not send the delivery OTP.');
+    }
   };
 
   const verifyDeliveryOtp = async (job: Assignment) => {
@@ -232,7 +246,7 @@ export default function DeliveryDashboard() {
       <Section id="active-deliveries" title="Active deliveries" icon={<Truck className="w-4 h-4" />} empty="Accepted deliveries will appear here.">
         {active.map((job) => {
           const footer = job.status === 'out_for_delivery'
-            ? <div className="flex flex-wrap items-center gap-2">{otpSent[job._id] && <input inputMode="numeric" maxLength={6} value={otpValues[job._id] || ''} onChange={(event) => setOtpValues((values) => ({ ...values, [job._id]: event.target.value.replace(/\D/g, '').slice(0, 6) }))} placeholder="6-digit OTP" aria-label="Delivery OTP" className="w-28 border border-[#ded5ca] px-3 py-2 text-sm tracking-widest"/>}<button onClick={() => void (otpSent[job._id] ? verifyDeliveryOtp(job) : sendDeliveryOtp(job))} disabled={otpSent[job._id] && (otpValues[job._id] || '').length !== 6} className="rounded-xl bg-[#302b25] text-white px-3 py-2 text-[10px] uppercase tracking-widest hover:bg-[#4a4033] disabled:opacity-50">{otpSent[job._id] ? 'Verify & Deliver' : 'Send OTP'}</button><button onClick={() => void cancelDelivery(job)} className="rounded-xl border border-[#e8cfc5] bg-[#fff9f6] text-red-700 px-3 py-2 text-[10px] uppercase tracking-widest">Cancel Delivery</button></div>
+            ? <div className="flex flex-wrap items-center gap-2">{otpSent[job._id] && <input inputMode="numeric" maxLength={6} value={otpValues[job._id] || ''} onChange={(event) => setOtpValues((values) => ({ ...values, [job._id]: event.target.value.replace(/\D/g, '').slice(0, 6) }))} placeholder="6-digit OTP" aria-label="Delivery OTP" className="w-28 border border-[#ded5ca] px-3 py-2 text-sm tracking-widest"/>}<button onClick={() => void (otpSent[job._id] ? verifyDeliveryOtp(job) : sendDeliveryOtp(job))} disabled={otpSent[job._id] && (otpValues[job._id] || '').length !== 6} className="rounded-xl bg-[#302b25] text-white px-3 py-2 text-[10px] uppercase tracking-widest hover:bg-[#4a4033] disabled:opacity-50">{otpSent[job._id] ? 'Verify & Deliver' : 'Send OTP'}</button>{otpSent[job._id] && <button onClick={() => void sendDeliveryOtp(job)} className="rounded-xl border border-[#ded5ca] px-3 py-2 text-[10px] uppercase tracking-widest">Resend OTP</button>}<button onClick={() => void cancelDelivery(job)} className="rounded-xl border border-[#e8cfc5] bg-[#fff9f6] text-red-700 px-3 py-2 text-[10px] uppercase tracking-widest">Cancel Delivery</button></div>
             : <div className="flex flex-wrap items-center gap-3"><span className="text-xs uppercase tracking-wider text-[#887d72]">{job.status.replaceAll('_', ' ')}</span><button disabled={!job.pickupDate} onClick={() => act(job, 'status', { status: 'out_for_delivery' })} className="rounded-xl bg-[#302b25] text-white px-4 py-2 text-xs uppercase tracking-widest hover:bg-[#4a4033] disabled:opacity-50">{job.pickupDate ? 'Start delivery' : 'Waiting for seller pickup'}</button></div>;
           return <JobCard key={job._id} job={job} footer={footer} />;
         })}
