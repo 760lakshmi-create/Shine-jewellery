@@ -1,6 +1,6 @@
 # Shine Jewelry — Standalone Project
 
-A standalone version of the Shine Jewelry website, ready to run on your own computer (no Replit dependency).
+The Shine Jewelry website, ready to run on your own computer.
 
 ## Requirements
 - Node.js 18+ (https://nodejs.org)
