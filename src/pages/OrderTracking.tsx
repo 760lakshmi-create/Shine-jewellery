@@ -103,7 +103,7 @@ export default function OrderTracking() {
   useEffect(() => {
     if (!email) return;
     void loadOrder(email);
-    const timer = window.setInterval(() => void loadOrder(email, true), 20000);
+    const timer = window.setInterval(() => void loadOrder(email, true), 5000);
     return () => window.clearInterval(timer);
   }, [email, loadOrder]);
 
