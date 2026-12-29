@@ -55,7 +55,7 @@ export default function Home() {
         </div>
         <div className="relative min-h-[470px] overflow-hidden bg-[#101923] lg:min-h-0 lg:p-8 xl:p-10">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,rgba(43,74,101,.65),transparent_62%)]" />
-          <div className="hero-shape-morph hero-image-float absolute inset-x-[12%] top-7 bottom-28 overflow-hidden border border-[#d8c18a]/65 bg-[#17232d] shadow-[0_28px_70px_rgba(0,0,0,.35),0_0_48px_rgba(216,193,138,.10)] lg:inset-x-[14%] lg:top-8 lg:bottom-32 xl:inset-x-[16%] xl:top-10 xl:bottom-36">
+          <div className="hero-shape-morph hero-image-float absolute inset-x-[12%] top-7 bottom-28 overflow-hidden border border-[#d8c18a]/65 bg-[#17232d] shadow-[0_28px_70px_rgba(0,0,0,.35),0_0_48px_rgba(216,193,138,.10)] lg:inset-x-[18%] lg:top-8 lg:bottom-32 xl:inset-x-[19%] xl:top-10 xl:bottom-36">
             <img src="/img/header.jpg" alt="A close view of fine jewellery from the Shine collection" className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1400ms] hover:scale-[1.025]" />
             <img src="/video/mav.mp4.gif" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#101923]/45 via-transparent to-[#101923]/10" />
