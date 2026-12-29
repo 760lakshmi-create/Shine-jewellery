@@ -821,6 +821,11 @@ app.get('/api/customer/orders', requireCustomer, async (request, response) => {
       id: String(order._id), total: order.total, paymentStatus: order.paymentStatus || 'pending',
       status: order.status || 'pending', trackingStatus: order.trackingStatus || 'order_placed',
       createdAt: order.createdAt, items: (order.items || []).map((item) => ({ id: item.id, name: item.name, quantity: item.quantity, image: item.image || '' })),
+      trackingEvents: (order.trackingEvents || []).map((event) => ({
+        status: event.status || 'order_placed',
+        note: event.note || '',
+        occurredAt: event.occurredAt || order.createdAt,
+      })),
     })) });
   } catch (error) { return response.status(500).json({ ok: false, message: error.message || 'Could not load order history.' }); }
 });

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
-import { ShoppingBag, Menu, X, Search, Heart, UserRound, Camera, Home as HomeIcon, Gem } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, Heart, UserRound, Camera, Home as HomeIcon, Gem, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/Logo';
 import { useAuth } from '@/context/AuthContext';
@@ -49,6 +49,10 @@ export function Navbar() {
   const [photoMessage, setPhotoMessage] = useState('');
   const photoInput = useRef<HTMLInputElement>(null);
   const [sellerProducts, setSellerProducts] = useState<SearchProduct[]>([]);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(0);
+  const [notifications, setNotifications] = useState<Array<{ id: string; status: string; note: string; occurredAt: string; orderId: string }>>([]);
+  const [latestNotificationId, setLatestNotificationId] = useState<string | null>(null);
   const [location] = useLocation();
 
   useEffect(() => {
@@ -66,6 +70,51 @@ export function Navbar() {
     fetch('/api/catalog/seller-products').then(response => response.ok ? response.json() : []).then((items: SearchProduct[]) => { if (!cancelled && Array.isArray(items)) setSellerProducts(items); }).catch(() => {});
     return () => { cancelled = true; };
   }, []);
+  useEffect(() => {
+    let active = true;
+    const token = localStorage.getItem('shine_customer_token');
+    if (!user || !token) { setNotifications([]); setNotificationCount(0); return; }
+    const readKey = `shine_read_notifications_${user.id}`;
+    const readIds = new Set<string>(JSON.parse(localStorage.getItem(readKey) || '[]'));
+    let knownNotificationIds: Set<string> | null = null;
+    const loadNotifications = async () => {
+      try {
+        const response = await fetch('/api/customer/orders', { headers: { Authorization: `Bearer ${token}` } });
+        const result = await response.json();
+        if (!active || !response.ok || !Array.isArray(result.orders)) return;
+        const updates = result.orders.flatMap((order: {
+          id: string;
+          trackingEvents?: Array<{ status: string; note: string; occurredAt: string }>;
+        }) => (order.trackingEvents || []).map((event) => ({
+          id: `${order.id}:${event.status}:${event.occurredAt}`,
+          status: event.status,
+          note: event.note,
+          occurredAt: event.occurredAt,
+          orderId: order.id,
+        }))).sort((a: { occurredAt: string }, b: { occurredAt: string }) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime()).slice(0, 20);
+        if (knownNotificationIds) {
+          const incoming = updates.find((update: { id: string }) => !knownNotificationIds?.has(update.id));
+          if (incoming) {
+            setLatestNotificationId(incoming.id);
+            setNotificationsOpen(true);
+            window.setTimeout(() => setLatestNotificationId(current => current === incoming.id ? null : current), 5000);
+          }
+        }
+        knownNotificationIds = new Set(updates.map((update: { id: string }) => update.id));
+        setNotifications(updates);
+        setNotificationCount(updates.filter((update: { id: string }) => !readIds.has(update.id)).length);
+      } catch {}
+    };
+    void loadNotifications();
+    const interval = window.setInterval(() => void loadNotifications(), 30000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [user]);
+  const markNotificationsRead = () => {
+    if (!user) return;
+    const readKey = `shine_read_notifications_${user.id}`;
+    localStorage.setItem(readKey, JSON.stringify(notifications.map(item => item.id)));
+    setNotificationCount(0);
+  };
   const allSearchProducts = useMemo(() => [...products, ...sellerProducts], [sellerProducts]);
   const textResults = useMemo(() => {
     const query = searchText.trim().toLocaleLowerCase();
@@ -105,13 +154,13 @@ export function Navbar() {
         isLightText ? "text-white" : "text-foreground"
       )}
     >
-      <div className="container mx-auto px-4 md:px-6">
+      <div className="container mx-auto px-2.5 sm:px-4 md:px-6">
         <div className="flex items-center justify-between">
           
           {/* Mobile Menu Toggle */}
           <button 
             aria-label="Open navigation menu"
-            className="xl:hidden grid h-11 w-11 -ml-2 place-items-center rounded-full hover:bg-black/5 transition-colors"
+            className="xl:hidden grid h-10 w-9 shrink-0 place-items-center rounded-full hover:bg-black/5 transition-colors"
             onClick={() => setMobileMenuOpen(true)}
           >
             <Menu className="w-5 h-5" />
@@ -134,14 +183,14 @@ export function Navbar() {
           </nav>
 
           {/* Logo */}
-          <div className="flex-1 flex justify-center xl:flex-none">
-            <Link href="/" className="hover:opacity-90 transition-opacity">
+          <div className="flex min-w-0 flex-1 justify-center px-1 xl:flex-none xl:px-0">
+            <Link href="/" className="scale-[.82] hover:opacity-90 transition-opacity sm:scale-100">
               <Logo variant="horizontal" />
             </Link>
           </div>
 
           {/* Desktop Links & Icons (Right) */}
-          <div className="flex-1 flex items-center justify-end gap-4 md:gap-6">
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-0 md:gap-6">
             <div className="hidden xl:flex items-center gap-6 text-xs uppercase tracking-widest mr-4">
               <Link href="/journal" className="hover:text-primary transition-colors duration-300">
                 Journal
@@ -151,9 +200,39 @@ export function Navbar() {
               </Link>
             </div>
 
-            <button aria-label="Search products" onClick={() => setSearchOpen(true)} className="grid h-11 w-10 place-items-center hover:text-primary transition-colors">
+            <button aria-label="Search products" onClick={() => setSearchOpen(true)} className="grid h-10 w-9 shrink-0 place-items-center hover:text-primary transition-colors md:h-11 md:w-10">
               <Search className="w-5 h-5" />
             </button>
+            {user && (
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label={`Notifications${notificationCount ? `, ${notificationCount} unread` : ''}`}
+                  aria-expanded={notificationsOpen}
+                  onClick={() => { setNotificationsOpen(open => !open); if (!notificationsOpen) markNotificationsRead(); }}
+                  className="relative grid h-10 w-9 shrink-0 place-items-center hover:text-primary transition-colors md:h-11 md:w-10"
+                >
+                  <Bell className="h-5 w-5" />
+                  {notificationCount > 0 && <span className="absolute right-0 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#a6814f] px-1 text-[9px] font-bold text-white">{notificationCount > 9 ? '9+' : notificationCount}</span>}
+                </button>
+                {notificationsOpen && (
+                  <div className="fixed left-3 right-3 top-[64px] z-[70] max-h-[min(70dvh,620px)] overflow-y-auto border border-[#ded6ca] bg-[#fbfaf7] text-[#2d2925] shadow-[0_18px_50px_rgba(34,30,24,.18)] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[min(380px,calc(100vw-2rem))]">
+                    <div className="flex items-center justify-between border-b border-[#e8e1d7] px-4 py-3">
+                      <div><p className="text-[9px] uppercase tracking-[.22em] text-[#987548]">Your updates</p><h2 className="mt-1 font-serif text-xl">Notifications</h2></div>
+                      <button type="button" aria-label="Close notifications" onClick={() => setNotificationsOpen(false)} className="grid h-9 w-9 place-items-center"><X className="h-4 w-4" /></button>
+                    </div>
+                    {notifications.length ? notifications.map(notification => (
+                      <Link key={notification.id} href={`/track-order/${notification.orderId}`} onClick={() => { setNotificationsOpen(false); setLatestNotificationId(null); }} className={`block border-b border-[#eee8df] px-4 py-4 transition hover:bg-[#f4f0e7] ${latestNotificationId === notification.id ? 'bg-[#f4f0e7]' : ''}`}>
+                        {latestNotificationId === notification.id && <p className="mb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-[#987548]">New update</p>}
+                        <p className="text-sm font-medium capitalize">{notification.status.replaceAll('_', ' ')}</p>
+                        <p className="mt-1 text-xs leading-5 text-[#81776d]">{notification.note || 'Your order has been updated.'}</p>
+                        <p className="mt-2 text-[9px] uppercase tracking-[.12em] text-[#a6814f]">{new Date(notification.occurredAt).toLocaleString()}</p>
+                      </Link>
+                    )) : <p className="px-4 py-8 text-center text-sm text-[#81776d]">You’re all caught up.</p>}
+                  </div>
+                )}
+              </div>
+            )}
             <Link href="/wishlist" aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ''}`} className="hidden md:block hover:text-primary transition-colors relative">
               <Heart className="w-5 h-5" />
               {wishlistCount > 0 && (
@@ -167,7 +246,7 @@ export function Navbar() {
             </Link>
             <button 
               aria-label={`Shopping bag${cartCount ? `, ${cartCount} items` : ''}`}
-              className="grid h-11 w-10 place-items-center hover:text-primary transition-colors relative"
+              className="relative grid h-10 w-9 shrink-0 place-items-center hover:text-primary transition-colors md:h-11 md:w-10"
               onClick={() => setIsCartOpen(true)}
             >
               <ShoppingBag className="w-5 h-5" />
