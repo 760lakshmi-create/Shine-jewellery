@@ -7,7 +7,7 @@ export default function About() {
       {/* Hero */}
       <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <img src="/img/woman1.jpg" alt="Elegance" className="w-full h-full object-cover" />
+          <img src="/img/woman1.jpg" alt="Model wearing elegant SHINE fine jewellery" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/30"></div>
         </div>
         <div className="relative z-10 text-center text-white px-4 animate-in fade-in slide-in-from-bottom-8 duration-1000">
@@ -32,10 +32,10 @@ export default function About() {
       <section className="max-w-[100rem] mx-auto px-4 md:px-12 py-12">
         <div className="grid md:grid-cols-2 gap-8 md:gap-16 items-center">
           <div className="aspect-[3/4] overflow-hidden group">
-            <img src="/img/we-make2.jpg" alt="Crafting process" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            <img src="/img/we-make2.jpg" alt="Artisan carefully crafting a fine jewellery piece at the SHINE atelier" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
           </div>
           <div className="aspect-square overflow-hidden group md:-mt-32">
-            <img src="/img/woman2.jpg" alt="Elegance" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            <img src="/img/woman2.jpg" alt="Model showcasing timeless SHINE jewellery" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
           </div>
         </div>
       </section>
@@ -54,7 +54,7 @@ export default function About() {
       {/* Grand Full-Bleed Break */}
       <section className="relative h-[90vh] w-full flex items-center justify-center overflow-hidden mb-24">
         <div className="absolute inset-0">
-          <img src="/img/image.png" alt="SHINE Signature Style" className="w-full h-full object-cover opacity-90" />
+          <img src="/img/image.png" alt="Signature SHINE fine jewellery styling" className="w-full h-full object-cover opacity-90" />
           <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-transparent to-transparent"></div>
         </div>
         <div className="relative z-10 text-center text-white px-4 self-end pb-24">

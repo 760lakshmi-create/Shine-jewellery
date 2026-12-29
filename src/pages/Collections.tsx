@@ -60,7 +60,7 @@ export default function Collections() {
           <div className="relative min-h-[270px] overflow-hidden bg-[#e7e4dc] lg:min-h-full">
             {allProducts[0] && <>
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_56%_45%,rgba(255,255,255,.94),rgba(231,228,220,.16)_62%,rgba(212,206,194,.38))]"/>
-              <img src={allProducts[0].largeImage || allProducts[0].image} alt={allProducts[0].name} className="absolute inset-0 h-full w-full object-contain p-7 mix-blend-multiply sm:p-12 lg:p-14"/>
+              <img src={allProducts[0].largeImage || allProducts[0].image} alt={`${allProducts[0].name}, ${allProducts[0].category} fine jewellery`} className="absolute inset-0 h-full w-full object-contain p-7 mix-blend-multiply sm:p-12 lg:p-14"/>
               <div className="absolute bottom-5 left-5 border-l border-[#9d875e] bg-[#f5f2eb]/75 py-2 pl-3 pr-5 backdrop-blur-sm sm:bottom-8 sm:left-8"><p className="text-[8px] uppercase tracking-[.2em] text-[#8d7750]">Featured piece</p><p className="mt-1 font-serif text-base text-[#423b30]">{allProducts[0].name}</p></div>
             </>}
           </div>
@@ -93,7 +93,7 @@ export default function Collections() {
                   <div className={cn('relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_42%,#fffefa_0%,#f2efe8_57%,#e9e4d9_100%)]', imageRatio)}>
                     <div className="pointer-events-none absolute inset-3 border border-white/55"/>
                     <span className="absolute left-5 top-5 z-10 text-[8px] font-medium uppercase tracking-[.2em] text-[#887958]">Shine no. {String(index + 1).padStart(2, '0')}</span>
-                    <img src={product.largeImage || product.image} alt={product.name} className="h-full w-full object-contain p-5 mix-blend-multiply transition duration-700 group-hover:scale-[1.055] sm:p-7" loading={index > 5 ? 'lazy' : 'eager'} onError={event => { event.currentTarget.src = '/img/product1.jpeg'; }}/>
+                    <img src={product.largeImage || product.image} alt={`${product.name}, ${product.category} fine jewellery`} className="h-full w-full object-contain p-5 mix-blend-multiply transition duration-700 group-hover:scale-[1.055] sm:p-7" loading={index > 5 ? 'lazy' : 'eager'} onError={event => { event.currentTarget.src = '/img/product1.jpeg'; }}/>
                     <div className="absolute inset-x-3 bottom-3 flex translate-y-2 items-end justify-between bg-gradient-to-t from-[#29251f]/65 via-[#29251f]/25 to-transparent px-3 pb-3 pt-12 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100"><span className="text-[8px] uppercase tracking-[.16em] text-white">Discover the details</span><span className="grid h-8 w-8 place-items-center rounded-full bg-[#f5f0e6] text-[#56472c]"><ArrowUpRight size={15}/></span></div>
                   </div>
                 </Link>

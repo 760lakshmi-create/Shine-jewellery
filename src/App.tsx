@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -33,11 +34,142 @@ import DeliveryDashboard from '@/pages/DeliveryDashboard';
 import SellerDashboard from '@/pages/SellerDashboard';
 import OrderTracking from '@/pages/OrderTracking';
 import OrderHistory from '@/pages/OrderHistory';
+import { products } from '@/data/products';
+import { articles } from '@/pages/Journal';
+import { updatePageMetadata } from '@/lib/seo';
 
 const queryClient = new QueryClient();
 
+const pageMetadata: Record<string, { title: string; description: string }> = {
+  '/': {
+    title: 'Fine Jewellery & Heirloom Pieces | SHINE',
+    description: 'Discover fine jewellery by SHINE, thoughtfully crafted for the moments that become part of your story.',
+  },
+  '/collections': {
+    title: 'Shop Fine Jewellery Collections | SHINE',
+    description: 'Explore SHINE necklaces, rings, bracelets and more, selected for timeless style and everyday meaning.',
+  },
+  '/high-jewelry': {
+    title: 'High Jewellery Masterpieces | SHINE',
+    description: 'Discover exceptional high jewellery creations from SHINE, shaped by considered design and skilled craftsmanship.',
+  },
+  '/about': {
+    title: 'Our Legacy & Craftsmanship | SHINE',
+    description: 'Learn about SHINE, our approach to fine jewellery, and the craftsmanship behind every creation.',
+  },
+  '/gifting': {
+    title: 'Fine Jewellery Gift Guide | SHINE',
+    description: 'Find fine jewellery gifts for anniversaries, proposals and everyday moments with SHINE’s curated guide.',
+  },
+  '/bespoke': {
+    title: 'Bespoke Jewellery Commissions | SHINE',
+    description: 'Begin a personal jewellery commission with SHINE and explore the journey from inspiration to finished piece.',
+  },
+  '/diamond-guide': {
+    title: 'Diamond Guide | SHINE Fine Jewellery',
+    description: 'Explore SHINE’s guide to diamond details, quality and the characteristics that make each stone unique.',
+  },
+  '/contact': {
+    title: 'Contact SHINE | Jewellery Enquiries',
+    description: 'Contact the SHINE team for help with fine jewellery, appointments, orders and boutique enquiries.',
+  },
+  '/journal': {
+    title: 'The SHINE Journal | Jewellery & Craft',
+    description: 'Read stories from SHINE on fine jewellery, craftsmanship, heritage, diamond care and personal style.',
+  },
+  '/checkout': {
+    title: 'Secure Checkout | SHINE',
+    description: 'Review your SHINE jewellery selection and complete your order through our secure checkout.',
+  },
+  '/wishlist': {
+    title: 'Your Jewellery Wishlist | SHINE',
+    description: 'View the fine jewellery pieces you have saved to your SHINE wishlist.',
+  },
+  '/signup': {
+    title: 'Create Your SHINE Account',
+    description: 'Create a SHINE account to manage your profile, jewellery orders and saved pieces.',
+  },
+  '/login': {
+    title: 'Sign In to SHINE',
+    description: 'Sign in to your SHINE account to view your profile, saved jewellery and order updates.',
+  },
+  '/profile': {
+    title: 'Your SHINE Profile',
+    description: 'Manage your SHINE account details and preferences.',
+  },
+  '/order-history': {
+    title: 'Your SHINE Orders',
+    description: 'Review your SHINE order history and follow the progress of your jewellery deliveries.',
+  },
+  '/admin': {
+    title: 'Store Administration | SHINE',
+    description: 'Manage the SHINE jewellery store.',
+  },
+  '/admin-login': {
+    title: 'Administrator Sign In | SHINE',
+    description: 'Sign in to the SHINE store administration dashboard.',
+  },
+  '/delivery': {
+    title: 'Delivery Partner Portal | SHINE',
+    description: 'Access the SHINE delivery partner portal to manage delivery tasks.',
+  },
+  '/seller': {
+    title: 'Seller Portal | SHINE',
+    description: 'Access the SHINE seller portal to manage jewellery listings and orders.',
+  },
+};
+
+function getPageMetadata(path: string) {
+  if (path.startsWith('/product/')) {
+    const productId = path.slice('/product/'.length);
+    const product = products.find(item => item.id === productId);
+    return product
+      ? {
+          title: `${product.name} | ${product.category.replaceAll('-', ' ')} Jewellery | SHINE`,
+          description: product.description,
+        }
+      : {
+          title: 'Fine Jewellery Piece | SHINE',
+          description: 'Explore fine jewellery from SHINE, thoughtfully selected for lasting style.',
+        };
+  }
+
+  if (path.startsWith('/journal/')) {
+    const article = articles.find(item => `/journal/${item.slug}` === path);
+    return article
+      ? {
+          title: `${article.title} | The SHINE Journal`,
+          description: article.excerpt,
+        }
+      : {
+          title: 'Journal Story | The SHINE Journal',
+          description: 'Discover stories on fine jewellery, craftsmanship and style from the SHINE Journal.',
+        };
+  }
+
+  if (path.startsWith('/track-order/')) {
+    return {
+      title: 'Track Your Jewellery Order | SHINE',
+      description: 'Check the latest delivery updates for your SHINE jewellery order.',
+    };
+  }
+
+  return pageMetadata[path] || {
+    title: 'Page Not Found | SHINE',
+    description: 'The page you are looking for could not be found. Explore fine jewellery at SHINE.',
+  };
+}
+
+function usePageMetadata(path: string) {
+  useEffect(() => {
+    const { title, description } = getPageMetadata(path);
+    updatePageMetadata(title, description);
+  }, [path]);
+}
+
 function Router() {
   const [location] = useLocation();
+  usePageMetadata(location);
   const isAdminArea = location === '/admin' || location === '/admin-login' || location === '/delivery' || location === '/seller';
 
   if (isAdminArea) {

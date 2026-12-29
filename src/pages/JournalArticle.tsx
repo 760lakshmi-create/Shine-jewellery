@@ -44,7 +44,7 @@ export default function JournalArticle() {
         <div className="aspect-[16/9] md:aspect-[21/9] w-full overflow-hidden mb-16 relative">
           <img 
             src={article.image} 
-            alt={article.title} 
+            alt={`${article.title}, fine jewellery craftsmanship by SHINE`}
             className="w-full h-full object-cover"
           />
         </div>

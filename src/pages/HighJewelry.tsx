@@ -14,7 +14,7 @@ export default function HighJewelry() {
       {/* Hero */}
       <section className="relative h-[90vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <img src="/img/large-prd1.jpg" alt="High Jewelry" className="w-full h-full object-cover opacity-60" />
+          <img src="/img/large-prd1.jpg" alt="Gold and diamond high jewellery masterpiece from SHINE" className="w-full h-full object-cover opacity-60" />
           <div className="absolute inset-0 bg-gradient-to-t from-foreground via-foreground/20 to-transparent"></div>
         </div>
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto pt-20">
@@ -52,7 +52,7 @@ export default function HighJewelry() {
                   <div className="aspect-[3/4] md:aspect-[4/5] relative">
                     <img 
                       src={product.largeImage || product.image} 
-                      alt={product.name} 
+                      alt={`${product.name}, high jewellery creation by SHINE`}
                       className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500" />

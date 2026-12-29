@@ -20,7 +20,7 @@ export default function Bespoke() {
       {/* Hero */}
       <section className="relative h-[70vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <img src="/img/we-make1.jpg" alt="Bespoke Craftsmanship" className="w-full h-full object-cover" />
+          <img src="/img/we-make1.jpg" alt="SHINE artisan handcrafting a bespoke fine jewellery design" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
         </div>
         <div className="relative z-10 text-center text-white px-4 max-w-3xl">

@@ -62,7 +62,7 @@ export default function Journal() {
             <div className="aspect-[4/3] overflow-hidden">
               <img 
                 src={articles[0].image} 
-                alt={articles[0].title} 
+                alt={`${articles[0].title}, SHINE fine jewellery editorial`}
                 className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
               />
             </div>
@@ -86,7 +86,7 @@ export default function Journal() {
             <div className="aspect-square overflow-hidden mb-6">
               <img 
                 src={article.image} 
-                alt={article.title} 
+                alt={`${article.title}, SHINE fine jewellery editorial`}
                 className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
               />
             </div>

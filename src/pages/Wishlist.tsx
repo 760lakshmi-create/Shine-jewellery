@@ -45,7 +45,7 @@ export default function Wishlist() {
               <Link href={`/product/${product.id}`} className="block mb-6 relative aspect-square bg-muted overflow-hidden">
                 <img 
                   src={product.image} 
-                  alt={product.name} 
+                  alt={`${product.name}, ${product.category} fine jewellery`}
                   className="w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-700"
                 />
               </Link>

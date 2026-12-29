@@ -47,7 +47,7 @@ export function CartDrawer() {
             items.map((item) => (
               <div key={item.id} className="flex gap-4 animate-in fade-in slide-in-from-bottom-4">
                 <div className="w-24 h-24 bg-muted overflow-hidden shrink-0">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover mix-blend-multiply" />
+                  <img src={item.image} alt={`${item.name}, fine jewellery`} className="w-full h-full object-cover mix-blend-multiply" />
                 </div>
                 <div className="flex-1 flex flex-col justify-between py-1">
                   <div>

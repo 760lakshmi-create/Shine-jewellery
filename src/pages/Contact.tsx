@@ -84,7 +84,7 @@ export default function Contact() {
             </div>
             
             <div className="aspect-[4/3] w-full overflow-hidden mt-12 bg-muted">
-               <img src="/img/fasion1.jpg" alt="SHINE Boutique" className="w-full h-full object-cover mix-blend-multiply" />
+               <img src="/img/fasion1.jpg" alt="Fine jewellery from SHINE's collection" className="w-full h-full object-cover mix-blend-multiply" />
             </div>
           </div>
 

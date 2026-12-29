@@ -48,7 +48,7 @@ export default function Gifting() {
             {/* Occasion Hero */}
             <div className={`grid md:grid-cols-2 gap-12 items-center mb-16 ${index % 2 === 1 ? 'md:flex-row-reverse' : ''}`}>
               <div className={`aspect-[4/3] overflow-hidden ${index % 2 === 1 ? 'md:order-2' : ''}`}>
-                <img src={occasion.image} alt={occasion.title} className="w-full h-full object-cover" />
+                <img src={occasion.image} alt={`Fine jewellery gift inspiration for ${occasion.title}`} className="w-full h-full object-cover" />
               </div>
               <div className={`md:px-12 ${index % 2 === 1 ? 'md:order-1' : ''}`}>
                 <h2 className="font-serif text-4xl md:text-5xl mb-6">{occasion.title}</h2>
@@ -78,7 +78,7 @@ export default function Gifting() {
                     <div className="relative aspect-[4/5] bg-muted mb-4 overflow-hidden">
                       <img 
                         src={product.image} 
-                        alt={product.name} 
+                        alt={`${product.name}, ${product.category} jewellery gift`}
                         className="w-full h-full object-cover object-center mix-blend-multiply group-hover:scale-105 transition-transform duration-1000 ease-out"
                       />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500" />

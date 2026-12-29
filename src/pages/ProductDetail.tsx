@@ -6,6 +6,7 @@ import { useWishlist } from '@/context/WishlistContext';
 import { ArrowLeft, Check, Heart, Shield, ShieldCheck, Truck, X, ZoomIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { updatePageMetadata } from '@/lib/seo';
 
 type StorefrontProduct = { id: string; name: string; price: number; image: string; category: string; description: string; details?: string[]; largeImage?: string; galleryImages?: string[]; metalType?: string; purity?: string; goldWeightGrams?: number; makingCharges?: number; hallmarkingNumber?: string };
 const API = '/api';
@@ -25,6 +26,11 @@ export default function ProductDetail() {
   const [isLoadingSellerProduct, setIsLoadingSellerProduct] = React.useState(false);
   const staticProduct = products.find(p => p.id === params?.id);
   const product: StorefrontProduct | undefined = staticProduct || sellerProduct || undefined;
+
+  useEffect(() => {
+    if (!product) return;
+    updatePageMetadata(`${product.name} | ${product.category.replaceAll('-', ' ')} Jewellery | SHINE`, product.description);
+  }, [product]);
 
   useEffect(() => {
     if (!params?.id || staticProduct) {
@@ -110,10 +116,10 @@ export default function ProductDetail() {
             <div className="relative overflow-hidden rounded-[22px] border border-[#e4ddd2] bg-gradient-to-br from-[#eeeae1] via-[#f8f6f0] to-[#e9e3d8] p-2 shadow-[0_12px_36px_rgba(57,48,34,.07)] sm:p-3">
               <span className="absolute left-5 top-5 z-10 rounded-full border border-white/70 bg-white/75 px-3 py-1.5 text-[8px] font-medium uppercase tracking-[.18em] text-[#71664f] backdrop-blur">Shine · Fine jewellery</span>
               <button type="button" aria-label={`Zoom ${product.name}`} onClick={() => { setZoomed(false); setZoomOpen(true); }} className="group relative block aspect-[4/4.35] w-full cursor-zoom-in overflow-hidden rounded-[16px] bg-[#f1eee7]">
-                <img src={selectedImage} alt={`${product.name} view ${selectedImageIndex + 1}`} className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.035] sm:p-5" />
+                <img src={selectedImage} alt={`${product.name}, ${product.category} jewellery view ${selectedImageIndex + 1}`} className="h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.035] sm:p-5" />
                 <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3.5 py-2.5 text-[9px] font-medium uppercase tracking-widest text-[#423b2e] shadow-sm backdrop-blur"><ZoomIn size={14}/> View detail</span>
               </button>
-              {galleryImages.length > 1 && <div className="border-t border-border bg-background/80 p-3"><div className="mb-2 flex items-center justify-between"><span className="text-[9px] font-semibold uppercase tracking-[.18em] text-muted-foreground">360° detail viewer</span><span className="text-[9px] text-muted-foreground">Angle {selectedImageIndex + 1} of {galleryImages.length}</span></div><input aria-label="Rotate product view" type="range" min="0" max={galleryImages.length - 1} value={selectedImageIndex} onChange={event => setSelectedImageIndex(Number(event.target.value))} className="w-full accent-primary"/><div className="mt-2 flex gap-2 overflow-x-auto">{galleryImages.map((image,index)=><button key={`${index}-${image.slice(0,28)}`} type="button" onClick={() => setSelectedImageIndex(index)} aria-label={`Show angle ${index + 1}`} className={`h-14 w-12 shrink-0 overflow-hidden border ${selectedImageIndex === index ? 'border-primary ring-1 ring-primary' : 'border-border'}`}><img src={image} alt="" className="h-full w-full object-cover"/></button>)}</div></div>}
+              {galleryImages.length > 1 && <div className="border-t border-border bg-background/80 p-3"><div className="mb-2 flex items-center justify-between"><span className="text-[9px] font-semibold uppercase tracking-[.18em] text-muted-foreground">360° detail viewer</span><span className="text-[9px] text-muted-foreground">Angle {selectedImageIndex + 1} of {galleryImages.length}</span></div><input aria-label="Rotate product view" type="range" min="0" max={galleryImages.length - 1} value={selectedImageIndex} onChange={event => setSelectedImageIndex(Number(event.target.value))} className="w-full accent-primary"/><div className="mt-2 flex gap-2 overflow-x-auto">{galleryImages.map((image,index)=><button key={`${index}-${image.slice(0,28)}`} type="button" onClick={() => setSelectedImageIndex(index)} aria-label={`Show angle ${index + 1}`} className={`h-14 w-12 shrink-0 overflow-hidden border ${selectedImageIndex === index ? 'border-primary ring-1 ring-primary' : 'border-border'}`}><img src={image} alt={`${product.name}, jewellery detail angle ${index + 1}`} className="h-full w-full object-cover"/></button>)}</div></div>}
             </div>
           </div>
 
@@ -195,7 +201,7 @@ export default function ProductDetail() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
             {recentlyViewed.map((item) => <Link key={item.id} href={`/product/${encodeURIComponent(item.id)}`} className="group block rounded-xl border border-[#e7e0d5] bg-[#fbfaf6] p-2.5 transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="mb-3 aspect-[4/5] overflow-hidden rounded-lg bg-[#f0ede6]">
-                <img src={item.largeImage || item.image} alt={item.name} loading="lazy" className="h-full w-full object-contain p-2 mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
+                <img src={item.largeImage || item.image} alt={`${item.name}, ${item.category} fine jewellery`} loading="lazy" className="h-full w-full object-contain p-2 mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
               </div>
               <p className="px-1 font-serif text-base leading-snug group-hover:text-primary transition-colors">{item.name}</p>
               <p className="mt-1 px-1 text-sm text-muted-foreground">{formatPrice(item.price)}</p>

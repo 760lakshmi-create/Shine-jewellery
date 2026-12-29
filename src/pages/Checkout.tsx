@@ -310,7 +310,7 @@ export default function Checkout() {
                 {items.map(item => (
                   <div key={item.id} className="flex gap-4">
                     <div className="w-20 h-20 bg-muted overflow-hidden shrink-0 border border-border">
-                      <img src={item.image} alt={item.name} className="w-full h-full object-cover mix-blend-multiply" />
+                      <img src={item.image} alt={`${item.name}, fine jewellery`} className="w-full h-full object-cover mix-blend-multiply" />
                     </div>
                     <div className="flex-1 flex flex-col justify-center">
                       <h3 className="font-serif text-base">{item.name}</h3>
