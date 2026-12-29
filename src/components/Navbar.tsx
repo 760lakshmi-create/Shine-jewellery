@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
-import { ShoppingBag, Menu, X, Search, Heart, UserRound, Camera, ImagePlus } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, Heart, UserRound, Camera, Home as HomeIcon, Gem } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/Logo';
 import { useAuth } from '@/context/AuthContext';
@@ -101,7 +101,7 @@ export function Navbar() {
     <header 
       className={cn(
         "fixed top-0 w-full z-50 transition-all duration-300",
-        scrolled ? "bg-background/90 backdrop-blur-md border-b border-border py-4" : location === "/" ? "bg-[#101923] py-4" : "bg-transparent py-6",
+        scrolled ? "bg-background/95 backdrop-blur-md border-b border-border py-2.5 md:py-4" : location === "/" ? "bg-[#101923] py-2.5 md:py-4" : "bg-background/95 backdrop-blur-md border-b border-border py-2.5 md:bg-transparent md:backdrop-blur-none md:border-0 md:py-6",
         isLightText ? "text-white" : "text-foreground"
       )}
     >
@@ -110,7 +110,8 @@ export function Navbar() {
           
           {/* Mobile Menu Toggle */}
           <button 
-            className="xl:hidden p-2 -ml-2 hover:opacity-70 transition-opacity"
+            aria-label="Open navigation menu"
+            className="xl:hidden grid h-11 w-11 -ml-2 place-items-center rounded-full hover:bg-black/5 transition-colors"
             onClick={() => setMobileMenuOpen(true)}
           >
             <Menu className="w-5 h-5" />
@@ -133,7 +134,7 @@ export function Navbar() {
           </nav>
 
           {/* Logo */}
-          <div className="flex-1 flex justify-center">
+          <div className="flex-1 flex justify-center xl:flex-none">
             <Link href="/" className="hover:opacity-90 transition-opacity">
               <Logo variant="horizontal" />
             </Link>
@@ -150,10 +151,10 @@ export function Navbar() {
               </Link>
             </div>
 
-            <button aria-label="Search products" onClick={() => setSearchOpen(true)} className="hidden md:block hover:text-primary transition-colors">
+            <button aria-label="Search products" onClick={() => setSearchOpen(true)} className="grid h-11 w-10 place-items-center hover:text-primary transition-colors">
               <Search className="w-5 h-5" />
             </button>
-            <Link href="/wishlist" className="hover:text-primary transition-colors relative block">
+            <Link href="/wishlist" aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ''}`} className="hidden md:block hover:text-primary transition-colors relative">
               <Heart className="w-5 h-5" />
               {wishlistCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
@@ -161,11 +162,12 @@ export function Navbar() {
                 </span>
               )}
             </Link>
-            <Link href={user ? '/profile' : '/login'} className="hover:text-primary transition-colors" aria-label={user ? 'View profile' : 'Sign in'}>
+            <Link href={user ? '/profile' : '/login'} className="hidden xl:block hover:text-primary transition-colors" aria-label={user ? 'View profile' : 'Sign in'}>
               <UserRound className="w-5 h-5" />
             </Link>
             <button 
-              className="hover:text-primary transition-colors relative"
+              aria-label={`Shopping bag${cartCount ? `, ${cartCount} items` : ''}`}
+              className="grid h-11 w-10 place-items-center hover:text-primary transition-colors relative"
               onClick={() => setIsCartOpen(true)}
             >
               <ShoppingBag className="w-5 h-5" />
@@ -179,9 +181,17 @@ export function Navbar() {
         </div>
       </div>
 
+      <nav aria-label="Quick navigation" className="mobile-quick-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#ded7ca] bg-[#fbfaf7]/95 pb-[env(safe-area-inset-bottom)] text-[#655b4b] shadow-[0_-6px_24px_rgba(46,39,28,.08)] backdrop-blur-md xl:hidden">
+        <Link href="/" aria-current={location === '/' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-[.12em] ${location === '/' ? 'text-[#8a6d38]' : ''}`}><HomeIcon className="h-[18px] w-[18px]" strokeWidth={1.6}/>Home</Link>
+        <Link href="/collections" aria-current={location === '/collections' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-[.12em] ${location === '/collections' ? 'text-[#8a6d38]' : ''}`}><Gem className="h-[18px] w-[18px]" strokeWidth={1.6}/>Explore</Link>
+        <Link href="/wishlist" aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ''}`} className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-[.12em]"><Heart className="h-[18px] w-[18px]" strokeWidth={1.6}/>{wishlistCount > 0 && <span className="absolute left-[calc(50%+7px)] top-2 h-4 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] leading-4 text-primary-foreground">{wishlistCount}</span>}Saved</Link>
+        <Link href={user ? '/profile' : '/login'} aria-label={user ? 'Your profile' : 'Sign in'} aria-current={location === '/profile' ? 'page' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-[.12em] ${location === '/profile' ? 'text-[#8a6d38]' : ''}`}><UserRound className="h-[18px] w-[18px]" strokeWidth={1.6}/>{user ? 'Profile' : 'Sign in'}</Link>
+        <button type="button" onClick={() => setIsCartOpen(true)} aria-label={`Open shopping bag${cartCount ? `, ${cartCount} items` : ''}`} className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-[9px] uppercase tracking-[.12em]"><ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.6}/>{cartCount > 0 && <span className="absolute left-[calc(50%+7px)] top-2 h-4 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] leading-4 text-primary-foreground">{cartCount}</span>}Bag</button>
+      </nav>
+
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-background text-foreground flex flex-col overflow-y-auto">
+        <div className="fixed inset-0 z-[55] bg-background text-foreground flex flex-col overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
           <div className="flex justify-between items-center p-4 border-b border-border">
             <div className="pl-2">
               <Logo variant="horizontal" />
@@ -190,21 +200,16 @@ export function Navbar() {
               <X className="w-6 h-6" />
             </button>
           </div>
-          <div className="flex flex-col gap-8 p-8 text-2xl font-serif mt-4">
-            <Link href="/" onClick={() => setMobileMenuOpen(false)}>Home</Link>
-            <Link href="/collections" onClick={() => setMobileMenuOpen(false)}>Collections</Link>
-            <Link href="/high-jewelry" onClick={() => setMobileMenuOpen(false)}>High Jewelry</Link>
-            <Link href="/gifting" onClick={() => setMobileMenuOpen(false)}>Gifting</Link>
-            <Link href="/bespoke" onClick={() => setMobileMenuOpen(false)}>Bespoke Commission</Link>
-            <Link href="/journal" onClick={() => setMobileMenuOpen(false)}>The Journal</Link>
-            <Link href="/diamond-guide" onClick={() => setMobileMenuOpen(false)}>Diamond Guide</Link>
-            <Link href="/about" onClick={() => setMobileMenuOpen(false)}>The Maison</Link>
-            <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>Contact Boutiques</Link>
+          <div className="grid grid-cols-2 gap-3 p-5 font-serif mt-2">
+            {[
+              ['/', 'Home'], ['/collections', 'Collections'], ['/high-jewelry', 'High Jewelry'], ['/gifting', 'Gifting'], ['/bespoke', 'Bespoke Commission'], ['/journal', 'The Journal'], ['/diamond-guide', 'Diamond Guide'], ['/about', 'The Maison'], ['/contact', 'Contact Boutiques'], [user ? '/profile' : '/login', user ? 'My Account' : 'Sign In'],
+            ].map(([href, label]) => <Link key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="flex min-h-14 items-center border-b border-border px-2 text-lg">{label}</Link>)}
           </div>
+          <button type="button" onClick={() => { setMobileMenuOpen(false); setSearchOpen(true); }} className="mx-5 mt-2 flex min-h-12 items-center gap-3 border border-border px-4 text-sm text-muted-foreground"><Search className="h-4 w-4"/>Search the collection</button>
         </div>
       )}
       {searchOpen && <div className="fixed inset-0 z-[60] bg-black/40" onMouseDown={event => { if (event.target === event.currentTarget) setSearchOpen(false); }}>
-        <section role="dialog" aria-modal="true" aria-label="Search products" className="mx-auto mt-20 w-[min(92vw,720px)] max-h-[80vh] overflow-y-auto bg-background p-5 md:p-7 shadow-xl text-foreground">
+        <section role="dialog" aria-modal="true" aria-label="Search products" className="mx-auto mt-[max(1rem,env(safe-area-inset-top))] w-[min(100vw,720px)] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-background p-4 shadow-xl text-foreground sm:mt-20 sm:w-[min(92vw,720px)] sm:p-5 md:p-7">
           <div className="flex items-center gap-3 border-b border-border pb-4"><Search className="w-5 h-5 text-primary shrink-0"/><input autoFocus value={searchText} onChange={event => { setSearchText(event.target.value); setPhotoResults(null); }} onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false); }} placeholder="Search jewelry by name or category" className="flex-1 bg-transparent outline-none text-sm"/><button aria-label="Close search" onClick={() => setSearchOpen(false)}><X className="w-5 h-5"/></button></div>
           <div className="flex items-center justify-between gap-3 py-4"><p className="text-xs text-muted-foreground">Find a piece you love</p><button onClick={() => photoInput.current?.click()} className="inline-flex items-center gap-2 border border-border px-3 py-2 text-xs hover:border-primary"><Camera className="w-4 h-4"/> Search by photo</button><input ref={photoInput} type="file" accept="image/*" className="hidden" onChange={event => { void searchByPhoto(event.target.files?.[0]); event.currentTarget.value = ''; }}/></div>
           {photoSearching && <p className="py-6 text-sm text-muted-foreground">Finding visually similar pieces…</p>}

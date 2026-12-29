@@ -1,5 +1,6 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { assertMailConfiguration, getSenderAddress, sendEmail } from '../transporter.js';
+import { notifyCustomerOrderMilestone } from './customerOrderEmail.js';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_RESEND_DELAY_MS = 30 * 1000;
@@ -154,6 +155,8 @@ export function createOrderController({ Order, DeliveryAssignment, DeliveryBoy, 
           },
         )] : []),
       ]);
+
+      await notifyCustomerOrderMilestone(order, 'delivered');
 
       if (refreshDeliveryMetrics) await refreshDeliveryMetrics(assignment.deliveryBoy);
       if (order.seller && refreshSellerMetrics) await refreshSellerMetrics(order.seller);

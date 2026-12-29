@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createOrderController } from './controller/order.controller.js';
 import createOrderRoutes from './routes/orderRoutes.js';
+import { notifyCustomerOrderMilestone } from './controller/customerOrderEmail.js';
 
 const app = express();
 const isDevelopment = process.argv.includes('--dev');
@@ -86,6 +87,7 @@ const orderSchema = new mongoose.Schema(
     status: { type: String, enum: ['pending', 'accepted', 'rejected', 'fulfilled', 'completed', 'cancelled'], default: 'pending' },
     statusHistory: [{ status: { type: String, enum: ['pending', 'accepted', 'rejected', 'fulfilled', 'completed', 'cancelled'], required: true }, changedAt: { type: Date, default: Date.now }, note: { type: String, default: '' } }],
     paymentStatus: { type: String, enum: ['pending', 'paid', 'refunded'], default: 'pending' },
+    customerEmailNotifications: { type: [String], default: [] },
     trackingStatus: { type: String, default: 'not_shipped', trim: true },
     trackingEvents: [{ status: { type: String, required: true }, note: { type: String, default: '' }, occurredAt: { type: Date, default: Date.now } }],
     estimatedDeliveryAt: Date,
@@ -120,6 +122,7 @@ const userSchema = new mongoose.Schema(
     lastName: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
+    savedAddress: { line1: { type: String, default: '' }, city: { type: String, default: '' }, postalCode: { type: String, default: '' } },
     cartItems: [{ id: String, name: String, price: Number, image: String, quantity: Number }],
     wishlistItems: { type: [String], default: [] },
   },
@@ -246,6 +249,7 @@ async function createSellerOwnedOrder(orderData, paymentStatus = 'paid', payment
     });
     await refreshSellerMetrics(sellerId);
   }
+  await notifyCustomerOrderMilestone(order, 'order_confirmed');
   return order;
 }
 
@@ -822,7 +826,20 @@ app.get('/api/customer/orders', requireCustomer, async (request, response) => {
 });
 
 app.get('/api/customer/account-data', requireCustomer, (request, response) => {
-  return response.json({ ok: true, cartItems: request.customer.cartItems || [], wishlistItems: request.customer.wishlistItems || [] });
+  return response.json({ ok: true, cartItems: request.customer.cartItems || [], wishlistItems: request.customer.wishlistItems || [], savedAddress: request.customer.savedAddress || {} });
+});
+
+app.patch('/api/customer/address', requireCustomer, async (request, response) => {
+  const line1 = String(request.body?.line1 || '').trim();
+  const city = String(request.body?.city || '').trim();
+  const postalCode = String(request.body?.postalCode || '').trim();
+  if (!line1 || !city || !/^\d{5,6}$/.test(postalCode)) {
+    return response.status(400).json({ ok: false, message: 'Enter your street address, city, and a valid 5 or 6 digit pincode.' });
+  }
+  try {
+    await User.updateOne({ _id: request.customer._id }, { $set: { savedAddress: { line1, city, postalCode } } });
+    return response.json({ ok: true, savedAddress: { line1, city, postalCode } });
+  } catch (error) { return response.status(500).json({ ok: false, message: error.message || 'Could not save your address.' }); }
 });
 
 app.patch('/api/customer/cart', requireCustomer, async (request, response) => {
@@ -1009,6 +1026,8 @@ app.patch('/api/admin/orders/:id/tracking', async (request, response) => {
       runValidators: true,
     });
     if (!order) return response.status(404).json({ ok: false, message: 'Order not found.' });
+    if (trackingStatus === 'out_for_delivery') await notifyCustomerOrderMilestone(order, 'out_for_delivery');
+    if (trackingStatus === 'delivered') await notifyCustomerOrderMilestone(order, 'delivered');
     return response.json({ ok: true, order });
   } catch (error) {
     return response.status(400).json({ ok: false, message: error.message });
@@ -1248,6 +1267,7 @@ app.patch('/api/admin/orders/:id/status', async (request, response) => {
     if (status === 'fulfilled' || status === 'completed') { order.trackingStatus = 'delivered'; order.deliveredAt = order.deliveredAt || new Date(); }
     order.trackingEvents.push({ status: status === 'fulfilled' || status === 'completed' ? 'delivered' : status, note: String(note).slice(0, 300), occurredAt: new Date() });
     await order.save();
+    if (status === 'fulfilled' || status === 'completed') await notifyCustomerOrderMilestone(order, 'delivered');
     return response.json({ ok: true, orderId: order._id, status: order.status });
   } catch (error) { return response.status(400).json({ ok: false, message: error.message }); }
 });
@@ -1407,6 +1427,7 @@ app.patch('/api/delivery/assignments/:id/status', requireDeliveryBoy, async (req
     order.trackingEvents = Array.isArray(order.trackingEvents) ? order.trackingEvents : [];
     order.trackingEvents.push({ status: 'out_for_delivery', note: 'Your delivery partner is on the way.', occurredAt: new Date() });
     await order.save();
+    await notifyCustomerOrderMilestone(order, 'out_for_delivery');
     await DeliveryBoy.findByIdAndUpdate(request.deliveryBoy._id, { $set: { operationalStatus: 'on_delivery' } });
     await refreshDeliveryMetrics(request.deliveryBoy._id);
     return response.json({ ok: true, assignment });

@@ -197,6 +197,20 @@
   .hero-image-float { animation: none; }
 }
 
+/* Comfortable touch targets and safe-area spacing on phones. */
+@media (max-width: 1279px) {
+  html { scroll-padding-top: 5.5rem; scroll-padding-bottom: 5.5rem; }
+  body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  button, a, select, input, textarea { -webkit-tap-highlight-color: transparent; }
+}
+
+@media (max-width: 639px) {
+  .mobile-quick-nav a:focus-visible,
+  .mobile-quick-nav button:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: -3px; }
+  /* Keep long editorial headings within the viewport without changing the palette. */
+  h1 { overflow-wrap: anywhere; }
+}
+
 .font-hero-display {
   font-family: 'Bodoni Moda', 'Cormorant Garamond', serif;
   font-optical-sizing: auto;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/data/products';
 import { Link, useLocation } from 'wouter';
@@ -38,6 +38,20 @@ export default function Checkout() {
     city: '',
     postalCode: ''
   });
+
+  useEffect(() => {
+    const token = localStorage.getItem('shine_customer_token');
+    if (!user || !token) return;
+    let active = true;
+    fetch(`${API}/customer/account-data`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => {
+        if (!active || !result?.savedAddress) return;
+        setFormData(current => ({ ...current, address: current.address || result.savedAddress.line1 || '', city: current.city || result.savedAddress.city || '', postalCode: current.postalCode || result.savedAddress.postalCode || '' }));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [user]);
 
   if (items.length === 0 && !isSuccess) {
     return (
